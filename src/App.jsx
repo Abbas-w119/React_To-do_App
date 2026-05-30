@@ -59,7 +59,6 @@ export default function App() {
     localStorage.setItem('aurahabit_todos', JSON.stringify(todos));
   }, [todos]);
 
-  // Recalculate Streak
   useEffect(() => {
     if (habits.length === 0) {
       setStreak(0);
@@ -160,7 +159,7 @@ export default function App() {
           </span>
         </div>
 
-        {/* Navigation Tabs (Desktop) */}
+
         <nav className="nav-tabs">
           <button
             onClick={() => setActiveTab('dashboard')}

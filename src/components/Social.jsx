@@ -213,7 +213,7 @@ export default function Social({ habits = [], completionsLog = {} }) {
         <div className="social-sidebar-panels">
           <div className="glass-panel space-y-4">
             <div className="sub-panel-title-wrapper">
-              <Users size={20} style={{ color: '#8b5cf6' }} />
+              <Users size={20} style={{ color: 'var(--color-primary)' }} />
               <h3 className="sub-panel-title">Link with Friend</h3>
             </div>
             
@@ -270,7 +270,7 @@ export default function Social({ habits = [], completionsLog = {} }) {
 
               {connStatus === 'connecting' && (
                 <div className="status-indicator-badge connecting">
-                  <RefreshCw size={14} className="animate-spin" style={{ color: '#8b5cf6' }} />
+                  <RefreshCw size={14} className="animate-spin" style={{ color: 'var(--color-primary)' }} />
                   <span>Connecting, please wait...</span>
                 </div>
               )}
@@ -353,7 +353,7 @@ export default function Social({ habits = [], completionsLog = {} }) {
                 Connect with a friend by exchanging IDs, or activate **Demo Friend Mode** in the sidebar to test social synchronization.
               </p>
               <button onClick={handleToggleDemoMode} className="btn-secondary">
-                <UserCheck size={16} style={{ color: '#8b5cf6' }} />
+                <UserCheck size={16} style={{ color: 'var(--color-primary)' }} />
                 <span>Activate Demo Friend</span>
               </button>
             </div>

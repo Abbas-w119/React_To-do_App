@@ -39,7 +39,7 @@ export default function Habits({ habits = [], onAddHabit, onDeleteHabit, onToggl
       particleCount: 80,
       spread: 60,
       origin: { y: 0.8 },
-      colors: ['#8b5cf6', '#ec4899', '#06b6d4'],
+      colors: ['#6366f1', '#f43f5e', '#06b6d4'],
     });
   };
 
