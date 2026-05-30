@@ -4,6 +4,7 @@ import Dashboard from './components/Dashboard';
 import Habits from './components/Habits';
 import Todos from './components/Todos';
 import Social from './components/Social';
+import { getLocalDateString, getTodayKey } from './utils/dateUtils';
 
 const DEFAULT_HABITS = [
   {
@@ -48,7 +49,6 @@ export default function App() {
 
   const [streak, setStreak] = useState(0);
 
-  const getTodayKey = () => new Date().toISOString().split('T')[0];
   const todayKey = getTodayKey();
 
   useEffect(() => {
@@ -69,7 +69,7 @@ export default function App() {
     const tempDate = new Date();
     
     while (true) {
-      const dateStr = tempDate.toISOString().split('T')[0];
+      const dateStr = getLocalDateString(tempDate);
       const completedCount = habits.filter(h => h.history && h.history[dateStr]).length;
       
       if (completedCount > 0) {
@@ -78,7 +78,7 @@ export default function App() {
       } else {
         if (dateStr === todayKey) {
           tempDate.setDate(tempDate.getDate() - 1);
-          const yesterdayStr = tempDate.toISOString().split('T')[0];
+          const yesterdayStr = getLocalDateString(tempDate);
           const yesterdayCompleted = habits.filter(h => h.history && h.history[yesterdayStr]).length;
           
           if (yesterdayCompleted > 0) {

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Plus, Trash2, Check, Flame, Activity, Calendar } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { getLocalDateString, getTodayKey } from '../utils/dateUtils';
 
 const CATEGORIES = [
   { id: 'fitness', name: 'Fitness & Health', icon: '💪' },
@@ -16,7 +17,6 @@ export default function Habits({ habits = [], onAddHabit, onDeleteHabit, onToggl
   const [newCategory, setNewCategory] = useState(CATEGORIES[0].id);
   const [newDesc, setNewDesc] = useState('');
 
-  const getTodayKey = () => new Date().toISOString().split('T')[0];
   const todayKey = getTodayKey();
 
   const handleAdd = (e) => {
@@ -62,7 +62,7 @@ export default function Habits({ habits = [], onAddHabit, onDeleteHabit, onToggl
     for (let i = 29; i >= 0; i--) {
       const d = new Date(today);
       d.setDate(today.getDate() - i);
-      dates.push(d.toISOString().split('T')[0]);
+      dates.push(getLocalDateString(d));
     }
     return dates;
   };
@@ -75,7 +75,7 @@ export default function Habits({ habits = [], onAddHabit, onDeleteHabit, onToggl
 
   return (
     <div className="space-y-6 animate-slide-in">
-      
+
       {/* Header section with add button */}
       <div className="habits-header-row">
         <div className="habits-title-wrapper">
@@ -95,7 +95,7 @@ export default function Habits({ habits = [], onAddHabit, onDeleteHabit, onToggl
       {isAdding && (
         <form onSubmit={handleAdd} className="habit-form-card glass-panel space-y-4">
           <h3 className="weekly-title" style={{ textAlign: 'left' }}>Create New Habit</h3>
-          
+
           <div className="form-row">
             <div className="form-group">
               <label className="form-label">Habit Title</label>
@@ -108,7 +108,7 @@ export default function Habits({ habits = [], onAddHabit, onDeleteHabit, onToggl
                 required
               />
             </div>
-            
+
             <div className="form-group">
               <label className="form-label">Category</label>
               <select
@@ -141,9 +141,9 @@ export default function Habits({ habits = [], onAddHabit, onDeleteHabit, onToggl
             <button type="submit" className="btn-primary">
               Create Habit
             </button>
-            <button 
-              type="button" 
-              onClick={() => setIsAdding(false)} 
+            <button
+              type="button"
+              onClick={() => setIsAdding(false)}
               className="btn-secondary"
             >
               Cancel
@@ -174,14 +174,14 @@ export default function Habits({ habits = [], onAddHabit, onDeleteHabit, onToggl
             let currentStreak = 0;
             const tempDate = new Date();
             while (true) {
-              const checkKey = tempDate.toISOString().split('T')[0];
+              const checkKey = getLocalDateString(tempDate);
               if (habit.history && habit.history[checkKey]) {
                 currentStreak++;
                 tempDate.setDate(tempDate.getDate() - 1);
               } else {
                 if (checkKey === todayKey) {
                   tempDate.setDate(tempDate.getDate() - 1);
-                  const yesterdayKey = tempDate.toISOString().split('T')[0];
+                  const yesterdayKey = getLocalDateString(tempDate);
                   if (habit.history && habit.history[yesterdayKey]) {
                     tempDate.setDate(tempDate.getDate() - 1);
                     continue;
@@ -191,9 +191,21 @@ export default function Habits({ habits = [], onAddHabit, onDeleteHabit, onToggl
               }
             }
 
+            // Calculate past 7 days completion rate
+            let completedInPast7Days = 0;
+            const tempVal = new Date();
+            for (let i = 0; i < 7; i++) {
+              const d = new Date(tempVal);
+              d.setDate(tempVal.getDate() - i);
+              const dateStr = getLocalDateString(d);
+              if (habit.history && habit.history[dateStr]) {
+                completedInPast7Days++;
+              }
+            }
+
             return (
-              <div 
-                key={habit.id} 
+              <div
+                key={habit.id}
                 className={`habit-card glass-panel glass-card-hover ${isCompletedToday ? 'completed' : ''}`}
               >
                 {/* Top Info Header */}
@@ -205,7 +217,7 @@ export default function Habits({ habits = [], onAddHabit, onDeleteHabit, onToggl
                     >
                       <Check size={20} strokeWidth={3} />
                     </button>
-                    
+
                     <div className="habit-text-block">
                       <div className="habit-title-container">
                         <h3 className={`habit-title ${isCompletedToday ? 'checked' : ''}`}>
@@ -222,11 +234,15 @@ export default function Habits({ habits = [], onAddHabit, onDeleteHabit, onToggl
                   </div>
 
                   <div className="habit-action-side">
+                    <div className="record-pill" title="Completions in the last 7 days">
+                      <span>7-Day: {completedInPast7Days}/7</span>
+                    </div>
+
                     <div className="streak-pill-interactive">
                       <Flame size={15} fill="currentColor" style={{ animation: 'pulse 2s infinite' }} />
                       <span>{currentStreak} Streak</span>
                     </div>
-                    
+
                     <button
                       onClick={() => onDeleteHabit(habit.id)}
                       className="delete-action-btn"
@@ -246,14 +262,13 @@ export default function Habits({ habits = [], onAddHabit, onDeleteHabit, onToggl
                     </span>
                     <span style={{ fontSize: '0.65rem', textTransform: 'none' }}>Click days to toggle history</span>
                   </div>
-                  
+
                   <div className="matrix-grid-scroll">
                     <div className="matrix-grid-cells">
                       {past30Days.map(dateStr => {
                         const completed = habit.history && habit.history[dateStr];
-                        const d = new Date(dateStr);
-                        const dayNum = d.getDate();
-                        
+                        const dayNum = parseInt(dateStr.split('-')[2], 10);
+
                         return (
                           <div
                             key={dateStr}

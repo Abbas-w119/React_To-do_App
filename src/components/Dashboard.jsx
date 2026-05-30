@@ -1,12 +1,8 @@
 import React from 'react';
 import { Award, Zap, CheckCircle2, Calendar, Flame } from 'lucide-react';
+import { getLocalDateString, getTodayKey } from '../utils/dateUtils';
 
 export default function Dashboard({ habits = [], todos = [], streak = 0 }) {
-  const getTodayKey = () => {
-    const today = new Date();
-    return today.toISOString().split('T')[0];
-  };
-
   const todayKey = getTodayKey();
   
   // Calculate completion percentage for today
@@ -40,7 +36,7 @@ export default function Dashboard({ habits = [], todos = [], streak = 0 }) {
     for (let i = 6; i >= 0; i--) {
       const d = new Date(today);
       d.setDate(today.getDate() - i);
-      const dateStr = d.toISOString().split('T')[0];
+      const dateStr = getLocalDateString(d);
       const dayName = weekdays[d.getDay()];
       
       const habitsCount = habits.length;

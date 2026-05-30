@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Users, Copy, Check, AlertCircle, Wifi, WifiOff, RefreshCw, Flame, UserCheck } from 'lucide-react';
+import { getLocalDateString, getTodayKey } from '../utils/dateUtils';
 
 export default function Social({ habits = [], completionsLog = {} }) {
   const [myId, setMyId] = useState('');
@@ -18,7 +19,6 @@ export default function Social({ habits = [], completionsLog = {} }) {
   
   const connRef = useRef(null);
 
-  const getTodayKey = () => new Date().toISOString().split('T')[0];
   const todayKey = getTodayKey();
 
   useEffect(() => {
@@ -376,14 +376,14 @@ export default function Social({ habits = [], completionsLog = {} }) {
                       let streak = 0;
                       const tempDate = new Date();
                       while (true) {
-                        const checkKey = tempDate.toISOString().split('T')[0];
+                        const checkKey = getLocalDateString(tempDate);
                         if (habit.history && habit.history[checkKey]) {
                           streak++;
                           tempDate.setDate(tempDate.getDate() - 1);
                         } else {
                           if (checkKey === todayKey) {
                             tempDate.setDate(tempDate.getDate() - 1);
-                            const yesterdayKey = tempDate.toISOString().split('T')[0];
+                            const yesterdayKey = getLocalDateString(tempDate);
                             if (habit.history && habit.history[yesterdayKey]) {
                               tempDate.setDate(tempDate.getDate() - 1);
                               continue;
